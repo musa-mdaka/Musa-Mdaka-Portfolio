@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'musamdpu@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- PortfolioProject Validation ---
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'description', 'role', 'focus',
+          'stack', 'status', 'year', 'liveUrl', 'repoUrl', 'imageUrl',
+          'featured', 'published', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'summary', 'description', 'role', 'focus',
+          'stack', 'status', 'year', 'liveUrl', 'repoUrl', 'imageUrl',
+          'featured', 'published', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.category in ['software', 'commercial', 'prototype', 'venture'] &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 360 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 80 &&
+        data.focus is string && data.focus.size() >= 2 && data.focus.size() <= 100 &&
+        data.stack is list && data.stack.size() >= 1 && data.stack.size() <= 8 &&
+        data.stack[0] is string && data.stack[0].size() <= 40 &&
+        data.status is string && data.status.size() >= 2 && data.status.size() <= 40 &&
+        data.year is string && data.year.size() >= 4 && data.year.size() <= 20 &&
+        data.liveUrl is string && data.liveUrl.size() <= 300 &&
+        data.repoUrl is string && data.repoUrl.size() <= 300 &&
+        data.imageUrl is string && data.imageUrl.size() <= 500 &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- ClientInquiry Validation ---
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'senderUid', 'senderName', 'senderEmail', 'organization',
+          'inquiryType', 'message', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'senderUid', 'senderName', 'senderEmail', 'organization',
+          'inquiryType', 'message', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+        data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160 &&
+        data.organization is string && data.organization.size() <= 120 &&
+        data.inquiryType in ['internship', 'web-project', 'consulting', 'ignit3-partnership', 'general'] &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+        data.status in ['new', 'reviewed', 'replied', 'archived'] &&
+        data.adminNote is string && data.adminNote.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'description', 'role', 'focus',
+          'stack', 'status', 'year', 'liveUrl', 'repoUrl', 'imageUrl',
+          'featured', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().senderUid == request.auth.uid)
+      );
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().senderUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'updatedAt'
+        ]);
+      allow delete: if isValidId(inquiryId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().senderUid == request.auth.uid)
+      );
+    }
+  }
+}

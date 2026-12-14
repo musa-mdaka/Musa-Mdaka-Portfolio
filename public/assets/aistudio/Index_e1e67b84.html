@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Musa Mdaka | Portfolio</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-light: #f4f4f4;
+            --bg-dark: #0a0a0a;
+            --text-main: #1a1a1a;
+            --text-dim: rgba(0, 0, 0, 0.35);
+            --accent-orange: #ff4d00;
+            --border: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Navigation --- */
+
+        nav {
+            padding: 30px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* --- Hero Section --- */
+
+        .hero {
+            padding: 80px 60px 100px;
+            max-width: 1300px;
+        }
+
+        .section-tag {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 7vw, 90px);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 span {
+            color: var(--accent-orange);
+        }
+
+        /* --- Skills & Experience Grid --- */
+
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--border);
+            padding-top: 40px;
+            margin-bottom: 100px;
+        }
+
+        .skill-column h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+
+        .skill-list {
+            list-style: none;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .skill-list li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-role {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        /* --- Experience / Case Study Layouts --- */
+
+        .case-study {
+            margin: 0 60px 100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: stretch;
+        }
+
+        .orange-project-card {
+            background-color: var(--accent-orange);
+            color: white;
+            padding: 60px;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .orange-project-card h3 {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .orange-project-card h2 {
+            font-size: 42px;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            color: white;
+            line-height: 1.1;
+        }
+
+        .orange-project-card p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+        }
+
+        .meta-box-light {
+            display: flex;
+            gap: 40px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 30px;
+        }
+
+        .meta-item label {
+            display: block;
+            font-size: 11px;
+            opacity: 0.6;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .meta-item span {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .case-content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .case-content h2 {
+            font-size: 42px;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+        }
+
+        .case-content p {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .meta-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 30px;
+        }
+
+        .image-holder {
+            border-radius: 30px;
+            overflow: hidden;
+            background: #eee;
+            min-height: 350px;
+        }
+
+        .image-holder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Clickable project images */
+
+        .image-holder-link {
+            display: block;
+            min-height: 350px;
+            border-radius: 30px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .image-holder-link .image-holder {
+            height: 100%;
+        }
+
+        .image-holder-link:focus-visible {
+            outline: 3px solid var(--accent-orange);
+            outline-offset: 5px;
+        }
+
+        /* --- Footer --- */
+
+        .footer-dark {
+            background-color: var(--bg-dark);
+            color: white;
+            padding: 120px 60px;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+        }
+
+        .footer-dark h2 {
+            font-size: 52px;
+            line-height: 1.1;
+            margin-bottom: 40px;
+        }
+
+        .method-label {
+            color: var(--accent-orange);
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 25px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .footer-links li:hover a {
+            color: var(--accent-orange);
+        }
+
+        @media (max-width: 900px) {
+            nav, .hero, .case-study, .footer-dark {
+                padding: 40px 20px;
+                margin: 0 0 40px;
+            }
+
+            .skills-container,
+            .case-study,
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div>MUSA MDAKA</div>
+        <div>BENONI, ZA / 2026©</div>
+    </nav>
+
+    <section class="hero">
+
+        <div class="section-tag">About Musa</div>
+
+        <h1>
+            ICT Student & Developer.
+            <span>Focusing on Cybersecurity, Artificial Intelligence, Infrastructure, and Software solutions for real-world impact.</span>
+        </h1>
+
+        <div class="skills-container">
+
+            <div class="skill-column">
+                <h3>Technical</h3>
+                <ul class="skill-list">
+                    <li>Java / C++ / Delphi</li>
+                    <li>Cisco Networking</li>
+                    <li>HTML & CSS</li>
+                    <li>FlutterFlow</li>
+                    <li>PHP</li>
+                    <li>Figma</li>
+                    <li>MySQL</li>
+                    <li>Firebase</li>
+                    <li>Python</li>
+                </ul>
+            </div>
+
+            <div class="skill-column">
+                <h3>Academics</h3>
+                <ul class="skill-list">
+                    <li>Programming</li>
+                    <li>Communication Systems</li>
+                    <li>Business Practice</li>
+                    <li>Networking</li>
+                    <li>Information Systems</li>
+                </ul>
+            </div>
+
+            <div class="skill-column">
+                <h3>Leadership & Roles</h3>
+                <ul class="skill-list">
+                    <li class="highlight-role">Head of IT — Enactus UMP</li>
+                    <li>Budget Management</li>
+                    <li>Leadership & Strategy</li>
+                    <li>Discipline</li>
+                    <li>Advanced IT Proficiency</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MUNICIPAL PROJECT -->
+
+    <section class="case-study">
+
+        <div class="orange-project-card">
+
+            <h3>Featured Project Prototype</h3>
+
+            <h2>Municipal Service Streamlining</h2>
+
+            <p>
+                Developed a dual-user system-application to bridge the gap between residents and local government, allowing for remote payments and service tracking.
+            </p>
+
+            <div class="meta-box-light">
+
+                <div class="meta-item">
+                    <label>Role</label>
+                    <span>Lead Developer</span>
+                </div>
+
+                <div class="meta-item">
+                    <label>Focus</label>
+                    <span>Accessibility & UI</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="image-holder">
+            <img src="profile1.jpeg"
+                 alt="Municipality App"
+                 onerror="this.onerror=null; this.src='https://placehold.co/600x400/333333/ffffff?text=Municipality+App';">
+        </div>
+
+    </section>
+
+    <!-- VARSITYSA PROJECT -->
+
+    <section class="case-study">
+
+        <div class="image-holder">
+            <img src="profile5.jpeg"
+                 alt="VarsitySA App"
+                 onerror="this.onerror=null; this.src='https://placehold.co/600x400/333333/ffffff?text=VarsitySA+Portal';">
+        </div>
+
+        <div class="case-content">
+
+            <div class="section-tag">Mobile Application Prototype</div>
+
+            <h2>VarsitySA Student Portal</h2>
+
+            <p>
+                A comprehensive student resource app built with FlutterFlow, centralizing campus news, academic schedules, and student services for university students.
+            </p>
+
+            <div class="meta-box">
+
+                <div class="meta-item">
+                    <label>Platform</label>
+                    <span>FlutterFlow / Firebase</span>
+                </div>
+
+                <div class="meta-item">
+                    <label>Impact</label>
+                    <span>Student Efficiency</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CELLCAFE PROJECT -->
+
+    <section class="case-study">
+
+        <div class="orange-project-card">
+
+            <h3>Commercial Client Project</h3>
+
+            <h2>CellCafe Web Platform</h2>
+
+            <p>
+                Designed, built, and successfully sold a full-stack website for CellCafe. Focused on creating an engaging online solution to showcase products and optimize business transactions.
+            </p>
+
+            <div class="meta-box-light">
+
+                <div class="meta-item">
+                    <label>Status</label>
+                    <span>Built & Sold</span>
+                </div>
+
+                <div class="meta-item">
+                    <label>Role</label>
+                    <span>Full-Stack Web Developer</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CLICKABLE CELLCAFE IMAGE -->
+
+        <a href="https://cellcafe.netlify.app/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="image-holder-link"
+           aria-label="Visit CellCafe website">
+
+            <div class="image-holder">
+                <img src="cellcafe.jpeg"
+                     alt="CellCafe Web Platform"
+                     onerror="this.onerror=null; this.src='https://placehold.co/600x400/333333/ffffff?text=CellCafe';">
+            </div>
+
+        </a>
+
+    </section>
+
+    <!-- CELLTRONICS PROJECT -->
+
+    <section class="case-study">
+
+        <!-- CLICKABLE CELLTRONICS IMAGE -->
+
+        <a href="https://celltronics.netlify.app/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="image-holder-link"
+           aria-label="Visit Celltronics website">
+
+            <div class="image-holder">
+                <img src="celltronics.jpeg"
+                     alt="Celltronics Web Solution"
+                     onerror="this.onerror=null; this.src='https://placehold.co/600x400/333333/ffffff?text=Celltronics';">
+            </div>
+
+        </a>
+
+        <div class="case-content">
+
+            <div class="section-tag">Commercial Client Project</div>
+
+            <h2>Celltronics Web Solution</h2>
+
+            <p>
+                Engineered a tailored web presence for Celltronics, prioritizing sleek UI/UX design, mobile responsiveness, and client service presentation for electronic solutions.
+            </p>
+
+            <div class="meta-box">
+
+                <div class="meta-item">
+                    <label>Status</label>
+                    <span>Built & Sold</span>
+                </div>
+
+                <div class="meta-item">
+                    <label>Role</label>
+                    <span>Web Designer & Developer</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer-dark">
+
+        <div class="footer-grid">
+
+            <div>
+
+                <span class="method-label">Get in Touch</span>
+
+                <h2>
+                    Solving problems through code and resilient design.
+                </h2>
+
+                <p style="color: #888; font-size: 18px; max-width: 400px; margin-bottom: 20px;">
+
+                    Currently serving as Head of IT at Enactus UMP and pursuing Application Development. Available for internship and project collaborations.
+
+                </p>
+
+            </div>
+
+            <ul class="footer-links">
+
+                <li>
+                    <a href="Musa Mdaka Curriculum Vitae.pdf" download>
+                        Download CV / Resume
+                    </a>
+                    <span>→</span>
+                </li>
+
+                <li>
+                    <a href="mailto:musamdpu@gmail.com">Email</a>
+                    <span>→</span>
+                </li>
+
+                <li>
+                    <a href="tel:+27637139876">Contact No.</a>
+                    <span>→</span>
+                </li>
+
+                <li>
+                    <a href="https://www.linkedin.com/in/musa-mdaka-584961339?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        LinkedIn Profile
+                    </a>
+                    <span>→</span>
+                </li>
+
+                <li>
+                    <a href="https://www.instagram.com/musa.mdaka?stkn=MXFmZzQycGcxeTV1Zg=="
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Instagram
+                    </a>
+                    <span>→</span>
+                </li>
+
+                <li>
+                    <a href="https://github.com/musa-mdaka"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        GitHub Profile
+                    </a>
+                    <span>→</span>
+                </li>
+
+            </ul>
+
+        </div>
+
+        <div style="margin-top: 80px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 12px; opacity: 0.4; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+
+            <div>
+                DOB: 06/27/05 • GENDER: MALE • NATIONALITY: SOUTH AFRICAN
+            </div>
+
+            <div>
+                © 2026 MUSA MDAKA • BUILT FOR SYSTEM INTEGRITY
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
