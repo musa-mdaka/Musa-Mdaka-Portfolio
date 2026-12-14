@@ -26,7 +26,7 @@ export const PROFILE = {
     'https://www.linkedin.com/in/musa-mdaka-584961339?utm_source=share_via&utm_content=profile&utm_medium=member_android',
   instagramUrl: 'https://www.instagram.com/musa.mdaka?stkn=MXFmZzQycGcxeTV1Zg==',
   netlifyPortfolioUrl: 'https://musa-mdaka-portfolio.netlify.app',
-  heroPortrait: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_13.44.30_defa76ea.jpeg',
+  heroPortrait: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_18.30.13_401d1221.jpeg',
   lifestylePortrait: '/assets/aistudio/profile1_a7621218.jpeg',
   goldenPortrait: '/assets/aistudio/profile2_7f892bee.jpeg',
   communityPhoto: '/assets/aistudio/profile3_1fa0e7bd.jpeg',
