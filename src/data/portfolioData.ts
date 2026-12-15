@@ -28,7 +28,7 @@ export const PROFILE = {
   netlifyPortfolioUrl: 'https://musa-mdaka-portfolio.netlify.app',
   heroPortrait: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_18.30.13_401d1221.jpeg',
   lifestylePortrait: '/assets/aistudio/profile1_a7621218.jpeg',
-  goldenPortrait: '/assets/aistudio/profile2_7f892bee.jpeg',
+  goldenPortrait: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_18.34.52_ae5bfc78.jpeg',
   communityPhoto: '/assets/aistudio/profile3_1fa0e7bd.jpeg',
   secondaryPortrait: '/assets/aistudio/profile5_754494f8.jpeg',
   languages: [

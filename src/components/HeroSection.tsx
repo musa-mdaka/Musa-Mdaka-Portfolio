@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { KEY_METRICS, PROFILE } from '../data/portfolioData';
 import { ResilientImage } from './ResilientImage';
 
@@ -31,17 +31,8 @@ export const HeroSection: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href={PROFILE.cvUrl}
-                download={PROFILE.cvFileName}
-                className="inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold bg-[#111111] text-white rounded-lg hover:bg-[#FF4D00] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D00]"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download CV</span>
-              </a>
-
-              <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#111111] bg-[#ECEAE4] rounded-lg hover:bg-[#E2DFD7] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D00]"
+                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold bg-[#111111] text-white rounded-lg hover:bg-[#FF4D00] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D00]"
               >
                 <span>Explore Selected Work</span>
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />

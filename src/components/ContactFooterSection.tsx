@@ -62,8 +62,12 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
   const isAdmin = isOwnerUser(user);
 
+  const formspreeEndpoint = (
+    import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined
+  )?.trim();
+
   useEffect(() => {
-    if (!user) {
+    if (!user || !user.emailVerified) {
       setMyInquiries([]);
       return;
     }
@@ -109,7 +113,27 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
     return null;
   };
 
-  const handleFirebaseSubmit = async (event: React.FormEvent) => {
+  const formatAuthOrFirebaseError = (error: unknown): string => {
+    const raw = error instanceof Error ? error.message : String(error);
+    if (raw.includes('auth/popup-blocked')) {
+      return 'Your browser blocked the Google sign-in popup. Allow popups or click "Open Email App" below to send directly.';
+    }
+    if (
+      raw.includes('auth/popup-closed-by-user') ||
+      raw.includes('auth/cancelled-popup-request')
+    ) {
+      return 'Google sign-in was cancelled. Click "Open Email App" below if you prefer to send without signing in.';
+    }
+    if (raw.includes('auth/unauthorized-domain')) {
+      return 'Google Sign-In is not yet authorized on this custom domain in Firebase Console. Use "Open Email App" below to reach Musa directly.';
+    }
+    if (raw.startsWith('{')) {
+      return 'Unable to save to the Firestore inbox right now. Please click "Open Email App" below to send directly.';
+    }
+    return 'Could not submit inquiry right now. Please click "Open Email App" below to send directly.';
+  };
+
+  const handleInquirySubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
     setSubmitSuccess(false);
@@ -122,16 +146,57 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
     setSubmitting(true);
     try {
+      // If Formspree is configured, submit directly without requiring Google Sign-In
+      if (formspreeEndpoint) {
+        const res = await fetch(formspreeEndpoint, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: senderName.trim(),
+            email: senderEmail.trim(),
+            organization: organization.trim() || 'N/A',
+            topic: inquiryType,
+            message: message.trim(),
+          }),
+        });
+        if (!res.ok) {
+          throw new Error('Formspree delivery failed');
+        }
+        // Also mirror to Firestore if visitor is already signed in
+        if (user && user.emailVerified) {
+          await user.getIdToken();
+          await submitInquiryToFirestore({
+            senderUid: user.uid,
+            senderName,
+            senderEmail,
+            organization,
+            inquiryType,
+            message,
+          });
+          const updated = await fetchUserInquiries(user.uid);
+          setMyInquiries(updated);
+        }
+        setSubmitSuccess(true);
+        setMessage('');
+        setOrganization('');
+        return;
+      }
+
       let activeUser = user;
       if (!activeUser) {
         activeUser = await signInWithGoogle();
       }
       if (!activeUser.emailVerified) {
-        setFormError('Your Google account email must be verified to send a Firestore inquiry.');
-        setSubmitting(false);
+        setFormError(
+          'Your Google account email must be verified to send a Firestore inquiry. You can use "Open Email App" below instead.'
+        );
         return;
       }
 
+      await activeUser.getIdToken();
       await submitInquiryToFirestore({
         senderUid: activeUser.uid,
         senderName,
@@ -147,13 +212,18 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
       const updated = await fetchUserInquiries(activeUser.uid);
       setMyInquiries(updated);
     } catch (error) {
-      setFormError(
-        error instanceof Error && !error.message.startsWith('{')
-          ? error.message
-          : 'Could not submit inquiry right now. You can also send directly via your email client.'
-      );
+      setFormError(formatAuthOrFirebaseError(error));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleOwnerSignIn = async () => {
+    setFormError(null);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      setFormError(formatAuthOrFirebaseError(error));
     }
   };
 
@@ -298,7 +368,9 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                     Send an Inquiry
                   </h3>
                   <p className="text-xs text-white/65 mt-1">
-                    Sign in with Google to track your inquiry status in Firestore, or send directly via email.
+                    {formspreeEndpoint
+                      ? 'Enquiries are delivered directly to Musa’s email via Formspree, or via your email app.'
+                      : 'Verified enquiries go to Musa’s Firestore Studio Admin inbox (sign in as owner below to view), or send directly via email.'}
                   </p>
                 </div>
 
@@ -326,7 +398,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                 )}
               </div>
 
-              <form onSubmit={handleFirebaseSubmit} className="space-y-4">
+              <form onSubmit={handleInquirySubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
@@ -466,9 +538,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                     <span>
                       {submitting
                         ? 'Sending...'
+                        : formspreeEndpoint
+                        ? 'Send Inquiry'
                         : user
-                        ? 'Send Verified Inquiry'
-                        : 'Sign in & Send Inquiry'}
+                        ? 'Send to Studio Inbox'
+                        : 'Sign in & Send to Inbox'}
                     </span>
                   </button>
 
@@ -536,7 +610,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => void signInWithGoogle()}
+                onClick={() => void handleOwnerSignIn()}
                 className="inline-flex items-center gap-1.5 text-white/60 hover:text-white transition-colors cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
